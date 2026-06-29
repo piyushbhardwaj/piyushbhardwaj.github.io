@@ -7,7 +7,7 @@ tags: [attention, transformers, neural-networks]
 giscus_comments: true
 ---
 
-At an API level, a transformer block can be thought of as a sequence-to-sequence model that takes a sequence of vectors as input and produces a new, modified sequence of vectors as the output. Transformer block has an attention layer and a feed-forward layer. The attention layer in itself is also a sequence-to-sequence layer. In this note we will focus on the attention layer, starting from a simple case and gradually building complexity. We will proceed as follows:
+At an API level, a transformer block is a sequence-to-sequence model that takes a sequence of vectors as input and produces a new, modified sequence of vectors as the output. Transformer block has an attention layer and a feed-forward layer. The attention layer in itself is also a sequence-to-sequence layer. In this note we will focus on the attention layer, starting from a simple case and gradually building complexity. We will proceed as follows:
 
 1. Attention with a single query vector  
 2. Attention with a sequence of query vectors  
@@ -41,7 +41,7 @@ $$
 ###### Computational Complexity
 
 1. Computation of matrix $QK^T$ takes $N_k\times d$ multiplication operations
-2. Normalization through softmax takes $N_k$ steps, considdering $exp()$ operations takes$O(1)$ time with small constant as it is hardware accelerated on GPU and on CPU fast exponentiation libraries like in math.h in C++ exist.
+2. Normalization through softmax takes $N_k$ steps, considering $exp()$ operations takes$O(1)$ time with small constant as it is hardware accelerated on GPU and on CPU fast exponentiation libraries like in math.h in C++ exist.
 3. Finally computing weighted sum of "values" will take $N_k\times d$ multiplications.  
 
 $$
@@ -50,7 +50,7 @@ $$
 
 
 #### 2. Attention with a Sequence of Query Vectors
-Now lets consider slightly more complicated setting where we have $N_q$ queries, each represented by a row in matrix $Q_{N_q \times d}$. Similar to single query scenario, we compute dot product similarity between each query and key as 
+Now let's consider slightly more complicated setting where we have $N_q$ queries, each represented by a row in matrix $Q_{N_q \times d}$. Similar to single query scenario, we compute dot product similarity between each query and key as 
 
 $$
 S_{N_q \times N_k} = softmax(QK^T)
@@ -147,13 +147,13 @@ For self attention, assuming output sequence vector is of dimension $d_v = d$:
    O(N^2d + Nd^2 )
    $$
    
-since $N >> d$ (long context window) self attention is practically $O(N^2d)$. The qudratic complexity in context length makes attention expensive for long sequences. 
+since $N >> d$ (long context window) self attention is practically $O(N^2d)$. The quadratic complexity in context length makes attention expensive for long sequences. 
 
 #### How many learnable parameters does attention layer has? 
 Considering keys, queries and values are all transformed to same dimension $d$ equal to the input dimension, total learnable parameters: $3d^2$. Note, learnable parameters matrix doesn't depend on length of input sequence. This makes intuitive sense, as each training example can be of different sequence length (each input sentence can have different number of words/token) and still we can update parameters of the model.
 
 #### Intuition of attention
-The output values are supposed to capture the contextual information from other tokens in the sentence. The softmax weights dictate the importance of each token in the output vector for a given input token. However, the softmax matrix is just a dot product similarity matrix. Why should that be equivalent to contextual information? It is hard to put this down in a small blog post and perhaps needs another blog post of its own. However, to put it succinctly, the magic is happening in the weights matrices $W_Q$, $W_K$ and $W_V$. Each matrix linearly transforms the input vector into another vector space where it's meaning is transformed from itself to "some contextual aspect". What the "contextual aspect" is going to be is left upto the network to learn by adapting the weight matrices. It would be interesting to see post the training finishes what these matrices turn out to be and what they actually mean in different learning tasks. Often instead of learning a single large $W_Q$, $W_K$ and $W_V$, we learn multiple such matrices (called attention heads) and contenate the result of each head to form the final output vector. 
+The output values are supposed to capture the contextual information from other tokens in the sentence. The softmax weights dictate the importance of each token in the output vector for a given input token. However, the softmax matrix is just a dot product similarity matrix. Why should that be equivalent to contextual information? It is hard to put this down in a small blog post and perhaps needs another blog post of its own. However, to put it succinctly, the magic is happening in the weights matrices $W_Q$, $W_K$ and $W_V$. Each matrix linearly transforms the input vector into another vector space where its meaning is transformed from itself to "some contextual aspect". What the "contextual aspect" is going to be is left upto the network to learn by adapting the weight matrices. It would be interesting to see post the training finishes what these matrices turn out to be and what they actually mean in different learning tasks. Often instead of learning a single large $W_Q$, $W_K$ and $W_V$, we learn multiple such matrices (called attention heads) and concatenate the result of each head to form the final output vector. 
 
 ### 4. Multi-head Attention
 
@@ -183,16 +183,16 @@ $$
 head_i = softmax(\frac{\hat{Q}_i\hat{K}_i^T}{\sqrt{d}})\hat{V}_i
 $$
 
-As each of the heads is of dimension $N_q \times d_v$, they can all be stacked horizontally to produce a concatenated matrix of dimenstion $N_q \times (Hd_v)$. 
+As each of the heads is of dimension $N_q \times d_v$, they can all be stacked horizontally to produce a concatenated matrix of dimension $N_q \times (Hd_v)$. 
    
    $$
    Attention(Q,K,V)_{N_q\times Hd_v} = concat(head_1, \ldots, head_H)
    $$
 
-Sidenote: What just happened? The idea of concatenating feels wierd and so non-linear. Inutively, this step is just concatenating representations learnt through different mechanisms enforced through the weight matrices. Each of the head is contributing a different "contextual" meaning to the output vector for the query. Say, one head is trying to understand part of speech and another is trying to understand token as some particualr entity. This is just how i think about it. If I find literature around it I will link here. 
+Sidenote: What just happened? The idea of concatenating feels weird and so non-linear. Intuitively, this step is just concatenating representations learnt through different mechanisms enforced through the weight matrices. Each of the head is contributing a different "contextual" meaning to the output vector for the query. Say, one head is trying to understand part of speech and another is trying to understand token as some particular entity. This is just how i think about it. If I find literature around it I will link here. 
 
 #### Did we increase number of parameters by adding more heads?
-Assuming query, key and value are transformed to the same dimension $d_h$, total number of parameters in the attention layer are $3Hdd_h$. Typically, we choose $d_h = \frac{d}{H}$. This makes total number of parameters as $3d^2$, same as for transformer without multihead attention. The choice of $d_h = \frac{d}{H}$ is arbitrary, we could have chosen any other dimension as well. Transformers are ofthen stacked one on another i.e. output of one transformer layer goes as input to the next transformer layer, so it is simpler if each component of the stack has same output shape as input shape. However, this doesn't necessiate that we choose $d_h = \frac{d}{H}$ as in the architecture there is another set of weights $W_O$ multiplied to the output of attention space to transform the concatenated attended vectors to desired output dimension.  
+Assuming query, key and value are transformed to the same dimension $d_h$, total number of parameters in the attention layer are $3Hdd_h$. Typically, we choose $d_h = \frac{d}{H}$. **This makes total number of parameters as $3d^2$, same as for transformer without multihead attention.** The choice of $d_h = \frac{d}{H}$ is arbitrary, we could have chosen any other dimension as well. Transformers are often stacked one on another i.e. output of one transformer layer goes as input to the next transformer layer, so it is simpler if each component of the stack has same output shape as input shape. However, this doesn't necessitate that we choose $d_h = \frac{d}{H}$ as in the architecture there is another set of weights $W_O$ multiplied to the output of attention space to transform the concatenated attended vectors to desired output dimension.  
 
 $$
    O_{N_q \times d} = concat(head_1, \ldots, head_H) W^O
