@@ -52,6 +52,8 @@ $$
 
 Let's look at the distribution of trajectories. The probability of a trajectory $\tau = (s_0, a_0, s_1, a_1, \dots)$ is a joint distribution over all the states and actions in that path. We assume the **Markov property** for transitioned states, i.e. $s_{t+1}$ depends only on previous state $s_t$ and action $a_t$. Also, the action $a_t$ depends only on $s_t$.  $\pi_\theta(a_t\vert s_t)$ represents the policy which is a distribution over actions given the state. Indeed, this distribution is what we are trying to model. Using the above, the path probability is expanded as:
 
+<a id="eq-prob-tau"></a>
+
 $$
 \begin{align*}
 \label{eq:prob_tau}
@@ -331,4 +333,4 @@ $$
     Shared network for value function and action distribution
 </div>
 
-Both the above methods are examples of **on-policy** RL algorithms where the algorithm learns from its current policy. It's a bit inefficient if you think about it — to make one update to the policy we throw away all the data we collected for previous updates. We can modify the above on-policy algorithm to an **off-policy** version but it's not straightforward. In the next posts we will discuss some advanced policy gradient methods like TRPO and PPO, which overcome the challenges of A2C.  
+Both the above methods are examples of **on-policy** RL algorithms where the algorithm learns from its current policy. It's a bit inefficient if you think about it — to make one update to the policy we throw away all the data we collected for previous updates. We can modify the above on-policy algorithm to an **off-policy** version but it's not straightforward. For policy gradients methods, we assume a parameteric form of policy, restricting the policy to a our chosen hypothesis class. There exist Value iteration and Q-learning methods that don't make such assumptions. In the next posts we will discuss some advanced policy gradient methods like TRPO and PPO, which overcome the challenges of A2C.  
