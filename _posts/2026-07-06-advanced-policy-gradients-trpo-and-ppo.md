@@ -279,7 +279,7 @@ $$
 
 Note how FIM is average of rank 1 matrices.
 
-Another interesting property of FI is it can also be defined as the expected value of hessian of log-liklihood.
+Another interesting property of FI is it can also be defined as the expected value of hessian of log-likelihood.
 
 $$
 \begin{align*}
@@ -398,7 +398,7 @@ $$
 \end{align*}
 $$
 
-Let's also compute $\nabla_{\theta'}L(\theta')$. Only part where $\theta'$ appears is in policy. We can take derivarive and replace with log to get:
+Let's also compute $\nabla_{\theta'}L(\theta')$. Only part where $\theta'$ appears is in policy. We can take derivative and replace with log to get:
 
 $$
 \begin{align*}
